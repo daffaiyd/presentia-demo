@@ -1,0 +1,52 @@
+name: presentia
+description: Presentia Demo - aplikasi demonstrasi terpisah. Tanpa database; data sesi hanya di memori.
+publish_to: 'none'
+version: 1.0.0+1
+
+environment:
+  sdk: '>=3.4.0 <4.0.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+  # Wajah
+  camera: ^0.11.0+2
+  google_mlkit_face_detection: ^0.11.0
+  tflite_flutter: ^0.12.1
+  image: ^4.2.0
+
+  # Lokasi & peta (OpenStreetMap)
+  geolocator: ^13.0.1
+  flutter_map: ^7.0.2
+  latlong2: ^0.9.1
+
+  # Lain-lain
+  provider: ^6.1.2
+  shared_preferences: ^2.3.2
+  connectivity_plus: ^6.0.5
+  image_picker: ^1.1.2
+  uuid: ^4.5.1
+  path_provider: ^2.1.4
+  url_launcher: ^6.3.3
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^4.0.0
+
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/models/mobilefacenet.tflite
+  fonts:
+    - family: Inter
+      fonts:
+        - asset: assets/fonts/Inter-Regular.ttf
+          weight: 400
+        - asset: assets/fonts/Inter-Medium.ttf
+          weight: 500
+        - asset: assets/fonts/Inter-SemiBold.ttf
+          weight: 600
+        - asset: assets/fonts/Inter-Bold.ttf
+          weight: 700
