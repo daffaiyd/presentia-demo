@@ -1,7 +1,7 @@
 name: presentia
 description: Presentia Demo - aplikasi demonstrasi terpisah. Tanpa database; data sesi hanya di memori.
 publish_to: 'none'
-version: 1.0.0+1
+version: 1.1.0+2
 
 environment:
   sdk: '>=3.4.0 <4.0.0'
@@ -29,6 +29,11 @@ dependencies:
   uuid: ^4.5.1
   path_provider: ^2.1.4
   url_launcher: ^6.3.3
+  qr_flutter: ^4.1.0
+  mobile_scanner: ^7.5.0
+  share_plus: ^13.3.1
+  file_picker: ^13.4.1
+  device_info_plus: ^13.3.0
 
 dev_dependencies:
   flutter_test:

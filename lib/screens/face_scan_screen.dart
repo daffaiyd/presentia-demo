@@ -45,6 +45,9 @@ class _FaceScanScreenState extends State<FaceScanScreen> with WidgetsBindingObse
   bool _faceSeen = false;
   bool _submitting = false;
 
+  /// Skor kecocokan terakhir (hanya bila perekaman wajah tidak dilewati).
+  double? _score;
+
   @override
   void initState() {
     super.initState();
@@ -140,7 +143,8 @@ class _FaceScanScreenState extends State<FaceScanScreen> with WidgetsBindingObse
       ok = true; // perekaman wajah dilewati: liveness saja, wajah siapa pun diterima
     } else {
       final score = FaceEngine.matchScore(r.vector!, _enrolled);
-      ok = score >= kFaceMatchThreshold;
+      _score = score;
+      ok = score >= s.settings.threshold;
       if (!ok) hint = 'Wajah belum cocok. Coba lagi dengan cahaya cukup.';
     }
 
@@ -293,6 +297,11 @@ class _FaceScanScreenState extends State<FaceScanScreen> with WidgetsBindingObse
                 ]),
                 const SizedBox(height: 8),
                 if (p != null) Text('${p.name} · Radius ${p.radius} m', style: T.small),
+                if (_score != null) ...[
+                  const SizedBox(height: 8),
+                  Pill('Skor wajah ${_score!.toStringAsFixed(2).replaceAll('.', ',')} · ambang ${s.settings.threshold.toStringAsFixed(2).replaceAll('.', ',')}',
+                      tone: _score! >= s.settings.threshold ? Tone.success : Tone.danger, icon: Icons.analytics_outlined),
+                ],
                 if (_phase == _Phase.verified && !locOk) ...[
                   const SizedBox(height: 12),
                   const InfoBanner('Wajah terverifikasi, tetapi Anda di luar radius lokasi kerja. Mendekatlah ke lokasi atau gunakan Absen Darurat.',

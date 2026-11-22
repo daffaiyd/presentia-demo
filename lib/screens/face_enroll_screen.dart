@@ -12,7 +12,13 @@ import '../widgets/viewfinder.dart';
 /// "Kenali wajah Anda" — perekaman wajah otomatis pada login pertama.
 /// Tidak ada tombol rekam: wajah direkam sendiri setelah tiap gerakan liveness terdeteksi.
 class FaceEnrollScreen extends StatefulWidget {
-  const FaceEnrollScreen({super.key});
+  /// Untuk uji wajah: menerima vektor hasil rekaman alih-alih menyimpannya ke sesi.
+  final Future<void> Function(List<List<double>> vectors)? onComplete;
+
+  /// Untuk uji wajah: dipanggil saat perekaman dibatalkan (bawaan: keluar dari sesi).
+  final VoidCallback? onCancel;
+  final String? subtitle;
+  const FaceEnrollScreen({super.key, this.onComplete, this.onCancel, this.subtitle});
 
   @override
   State<FaceEnrollScreen> createState() => _FaceEnrollScreenState();
@@ -115,7 +121,11 @@ class _FaceEnrollScreenState extends State<FaceEnrollScreen> with WidgetsBinding
         _capturing = false;
       });
       final vectors = [FaceEngine.mean(_samples), ..._samples];
-      await context.read<Session>().completeFaceEnrollment(vectors);
+      if (widget.onComplete != null) {
+        await widget.onComplete!(vectors);
+      } else {
+        await context.read<Session>().completeFaceEnrollment(vectors);
+      }
       return;
     }
 
@@ -125,6 +135,10 @@ class _FaceEnrollScreenState extends State<FaceEnrollScreen> with WidgetsBinding
   }
 
   Future<void> _cancel() async {
+    if (widget.onCancel != null) {
+      widget.onCancel!();
+      return;
+    }
     final ok = await showDialog<bool>(
       context: context,
       builder: (c) => AlertDialog(
@@ -160,7 +174,7 @@ class _FaceEnrollScreenState extends State<FaceEnrollScreen> with WidgetsBinding
       child: Scaffold(
         body: SafeArea(
           child: Column(children: [
-            ScreenHeader(title: 'Kenali wajah Anda', subtitle: 'Login pertama · Perekaman otomatis', onLeading: _cancel),
+            ScreenHeader(title: 'Kenali wajah Anda', subtitle: widget.subtitle ?? 'Login pertama · Perekaman otomatis', onLeading: _cancel),
             Expanded(
               child: SingleChildScrollView(
                 padding: const EdgeInsets.fromLTRB(16, 4, 16, 16),
@@ -199,7 +213,7 @@ class _FaceEnrollScreenState extends State<FaceEnrollScreen> with WidgetsBinding
                     ],
                   ]),
                   const SizedBox(height: 10),
-                  const Text('Jangan tutup layar. Setelah selesai, Anda akan masuk ke Beranda.', style: T.small),
+                  Text(widget.onComplete == null ? 'Jangan tutup layar. Setelah selesai, Anda akan masuk ke Beranda.' : 'Jangan tutup layar. Wajah tersimpan otomatis setelah tiga rekaman.', style: T.small),
                   if (_cameraError != null) ...[
                     const SizedBox(height: 12),
                     InfoBanner(_cameraError!, tone: Tone.danger, icon: Icons.no_photography_outlined),

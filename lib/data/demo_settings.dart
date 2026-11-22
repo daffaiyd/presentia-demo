@@ -1,5 +1,7 @@
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../services/face_engine.dart';
+
 /// Pilihan di layar Pengaturan demo. Hanya pilihan ini yang diingat di perangkat;
 /// data sesi (presensi, pengajuan, wajah, kru) selalu hilang saat sesi diakhiri.
 class DemoSettings {
@@ -16,13 +18,18 @@ class DemoSettings {
   /// true = akun sekaligus atasan (Persetujuan, Tim saya) dan mandor (Kru Saya).
   final bool allMenus;
 
-  const DemoSettings({this.outsideRadius = false, this.sampleData = true, this.skipFace = true, this.allMenus = true});
+  /// Ambang skor kecocokan wajah (kemiripan kosinus). Dipakai scan presensi saat perekaman wajah
+  /// tidak dilewati, dan oleh uji wajah lintas perangkat.
+  final double threshold;
 
-  DemoSettings copyWith({bool? outsideRadius, bool? sampleData, bool? skipFace, bool? allMenus}) => DemoSettings(
+  const DemoSettings({this.outsideRadius = false, this.sampleData = true, this.skipFace = true, this.allMenus = true, this.threshold = kFaceMatchThreshold});
+
+  DemoSettings copyWith({bool? outsideRadius, bool? sampleData, bool? skipFace, bool? allMenus, double? threshold}) => DemoSettings(
         outsideRadius: outsideRadius ?? this.outsideRadius,
         sampleData: sampleData ?? this.sampleData,
         skipFace: skipFace ?? this.skipFace,
         allMenus: allMenus ?? this.allMenus,
+        threshold: threshold ?? this.threshold,
       );
 
   static const _prefix = 'demo_setting_';
@@ -36,6 +43,7 @@ class DemoSettings {
         sampleData: p.getBool('${_prefix}sample') ?? d.sampleData,
         skipFace: p.getBool('${_prefix}skipFace') ?? d.skipFace,
         allMenus: p.getBool('${_prefix}allMenus') ?? d.allMenus,
+        threshold: p.getDouble('${_prefix}threshold') ?? d.threshold,
       );
     } catch (_) {
       return const DemoSettings();
@@ -49,6 +57,7 @@ class DemoSettings {
       await p.setBool('${_prefix}sample', sampleData);
       await p.setBool('${_prefix}skipFace', skipFace);
       await p.setBool('${_prefix}allMenus', allMenus);
+      await p.setDouble('${_prefix}threshold', threshold);
     } catch (_) {}
   }
 }

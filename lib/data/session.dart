@@ -237,6 +237,13 @@ class Session extends ChangeNotifier {
     await _resolve();
   }
 
+  /// Mengubah ambang skor wajah (dari Pengaturan demo atau uji wajah) dan menyimpannya.
+  Future<void> setThreshold(double v) async {
+    settings = settings.copyWith(threshold: v);
+    notifyListeners();
+    await settings.save();
+  }
+
   /// Wajah wajib direkam dulu bila "Lewati perekaman wajah" tidak dipilih.
   Future<void> _resolve() async {
     _stopStreams();

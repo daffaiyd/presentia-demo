@@ -19,6 +19,21 @@ This folder has its own local git repository with no remote.
   memory. **Keluar** in Profil ends the session; the next session starts again from the same defaults.
   Only the four settings are remembered on the phone.
 
+- **Ambang skor wajah:** a slider (0.40–0.85, default 0.62) on Pengaturan demo. It applies when face
+  registration is not skipped, and the attendance scan then shows its score.
+- **Uji wajah lintas perangkat** (version 1.1.0), opened from Pengaturan demo → Alat uji. It tests
+  whether a face registered on one phone is recognised on another:
+  - register faces automatically, the same way as "Kenali wajah Anda";
+  - move them to another phone with a QR code, or as a `.pft` file through the share menu;
+  - run genuine and impostor scans, tagged with the lighting;
+  - see results per phone pair (false rejects, false accepts, lowest genuine and highest impostor
+    score), recomputed live when the threshold moves;
+  - export every scan as a CSV file.
+
+  Test data is kept on the phone (SharedPreferences) until "Hapus semua data uji", and is never sent
+  anywhere except where the user shares a file. Code is in `lib/facetest/`; tests are in
+  `test/face_test_test.dart`.
+
 Code: `lib/data/demo_settings.dart`, `demo_seed.dart` (accounts, projects and sample data),
 `demo_repository.dart` (in-memory data), `session.dart`, `lib/screens/demo_settings_screen.dart`,
 `lib/services/face_store.dart` (in-memory face vectors). Tests: `test/demo_test.dart`.

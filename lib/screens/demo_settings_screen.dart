@@ -6,6 +6,7 @@ import 'package:provider/provider.dart';
 import '../core/theme.dart';
 import '../data/demo_settings.dart';
 import '../data/session.dart';
+import '../facetest/face_test_screens.dart';
 import '../widgets/common.dart';
 
 /// Pengganti layar masuk di aplikasi demo: memilih kondisi sesi, lalu mulai.
@@ -25,6 +26,14 @@ class _DemoSettingsScreenState extends State<DemoSettingsScreen> {
   void initState() {
     super.initState();
     _s = context.read<Session>().settings;
+  }
+
+  Future<void> _openFaceTest() async {
+    final s = context.read<Session>();
+    await s.setThreshold(_s.threshold);
+    if (!mounted) return;
+    await Navigator.of(context).push(MaterialPageRoute(builder: (_) => const FaceTestHomeScreen()));
+    if (mounted) setState(() => _s = _s.copyWith(threshold: s.settings.threshold));
   }
 
   Future<void> _start() async {
@@ -86,6 +95,32 @@ class _DemoSettingsScreenState extends State<DemoSettingsScreen> {
                       value: _s.allMenus,
                       onChanged: (v) => setState(() => _s = _s.copyWith(allMenus: v)),
                     ),
+                  ]),
+                ),
+                const SizedBox(height: 10),
+                ThresholdSlider(
+                  value: _s.threshold,
+                  onChanged: (v) => setState(() => _s = _s.copyWith(threshold: v)),
+                  note: _s.skipFace
+                      ? 'Dipakai saat perekaman wajah tidak dilewati, dan oleh uji wajah. Bawaan 0,62.'
+                      : 'Skor di atas ambang dianggap cocok saat scan presensi. Bawaan 0,62.',
+                ),
+                const SizedBox(height: 18),
+                const _GroupLabel('Alat uji'),
+                AppCard(
+                  onTap: _openFaceTest,
+                  padding: const EdgeInsets.all(12),
+                  child: const Row(children: [
+                    IconBox(Icons.compare_arrows_rounded, size: 34),
+                    SizedBox(width: 10),
+                    Expanded(
+                      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                        Text('Uji wajah lintas perangkat', style: T.label),
+                        SizedBox(height: 2),
+                        Text('Daftarkan wajah di satu ponsel, pindai di ponsel lain, dan bandingkan skornya.', style: T.small),
+                      ]),
+                    ),
+                    Icon(Icons.chevron_right_rounded, color: AppColors.textMuted),
                   ]),
                 ),
                 const SizedBox(height: 14),
