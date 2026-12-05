@@ -1,7 +1,8 @@
 # Presentia Demo
 
-A separate copy of the Presentia app, for demonstrations only. **Do not push or upload it anywhere.**
-This folder has its own local git repository with no remote.
+A separate copy of the Presentia app, for demonstrations and the team's face tests only. The source
+lives in the **private** repo `daffaiyd/presentia-demo`, shared with the team implementing face
+recognition. Don't publish it anywhere public, and don't release it to `daffaiyd/presentia-app`.
 
 - No database: Firebase is removed entirely. The only network use is the CARTO map tiles
   (and Google Maps directions when the user taps them).
@@ -32,7 +33,8 @@ This folder has its own local git repository with no remote.
 
   Test data is kept on the phone (SharedPreferences) until "Hapus semua data uji", and is never sent
   anywhere except where the user shares a file. Code is in `lib/facetest/`; tests are in
-  `test/face_test_test.dart`.
+  `test/face_test_test.dart`. The `.pft` file / QR format is documented in
+  [`docs/PFT_FORMAT.md`](docs/PFT_FORMAT.md).
 
 Code: `lib/data/demo_settings.dart`, `demo_seed.dart` (accounts, projects and sample data),
 `demo_repository.dart` (in-memory data), `session.dart`, `lib/screens/demo_settings_screen.dart`,
