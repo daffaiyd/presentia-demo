@@ -1,8 +1,6 @@
 # Presentia Demo
 
-A separate copy of the Presentia app, for demonstrations and the team's face tests only. The source
-lives in the **private** repo `daffaiyd/presentia-demo`, shared with the team implementing face
-recognition. Don't publish it anywhere public, and don't release it to `daffaiyd/presentia-app`.
+A separate copy of the Presentia app, for demonstrations and the team's face tests only.
 
 - No database: Firebase is removed entirely. The only network use is the CARTO map tiles
   (and Google Maps directions when the user taps them).
