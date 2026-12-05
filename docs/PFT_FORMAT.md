@@ -106,7 +106,7 @@ Skor kecocokan = kemiripan kosinus tertinggi antara vektor hasil scan dan setiap
 
 ### Privasi: file `.pft` adalah data biometrik
 
-- Isi file bukan foto, tetapi vektor wajah tetap **data biometrik** (data pribadi spesifik menurut UU PDP).
+- Isi file bukan foto, tetapi vektor wajah tetap **data biometrik**.
   Orang yang memegang file bisa mencocokkan wajah pemiliknya.
 - Bagikan hanya ke ponsel tim uji, jangan unggah ke repo, grup publik atau penyimpanan umum, dan hapus
   setelah pengujian selesai.
