@@ -1,0 +1,31 @@
+# Flutter / Dart
+.dart_tool/
+.packages
+.pub-cache/
+.pub/
+build/
+.flutter-plugins
+.flutter-plugins-dependencies
+*.iml
+.idea/
+.vscode/
+
+# Android / iOS generated
+android/.gradle/
+android/local.properties
+android/app/google-services.json
+ios/Pods/
+ios/Runner/GoogleService-Info.plist
+
+# Admin secrets
+tools/seed/service-account.json
+tools/seed/node_modules/
+tools/seed/.env
+
+# Firebase CLI / emulators
+.firebase/
+*-debug.log
+tests/rules/node_modules/
+
+# Cadangan data Firestore (berisi data pribadi)
+backups/

@@ -1,0 +1,45 @@
+name: presentia_face_sandbox
+description: Presentia Face Sandbox - menguji integrasi model embedder MobileNetV2 (PresentiaProjek2) ke alur verifikasi wajah Presentia.
+publish_to: 'none'
+version: 1.0.0+1
+
+environment:
+  sdk: '>=3.4.0 <4.0.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+  # Kamera, liveness (ML Kit), & inferensi TFLite
+  camera: ^0.11.0+2
+  google_mlkit_face_detection: ^0.11.0
+  tflite_flutter: ^0.12.1
+  image: ^4.2.0
+
+  # Unggah gambar, HTTP Web API & penyimpanan lokal
+  http: ^1.2.2
+  image_picker: ^1.1.2
+  path_provider: ^2.1.4
+  provider: ^6.1.2
+  shared_preferences: ^2.3.2
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^4.0.0
+
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/models/embedder_presentia.tflite
+  fonts:
+    - family: Inter
+      fonts:
+        - asset: assets/fonts/Inter-Regular.ttf
+          weight: 400
+        - asset: assets/fonts/Inter-Medium.ttf
+          weight: 500
+        - asset: assets/fonts/Inter-SemiBold.ttf
+          weight: 600
+        - asset: assets/fonts/Inter-Bold.ttf
+          weight: 700
