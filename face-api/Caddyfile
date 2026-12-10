@@ -1,0 +1,3 @@
+{$FACE_API_DOMAIN::80} {
+    reverse_proxy face-api:7860
+}

@@ -1,0 +1,30 @@
+services:
+  face-api:
+    build: .
+    container_name: presentia-face-api
+    restart: unless-stopped
+    expose:
+      - "7860"
+    environment:
+      - TF_CPP_MIN_LOG_LEVEL=2
+      - TF_ENABLE_ONEDNN_OPTS=0
+
+  caddy:
+    image: caddy:2-alpine
+    container_name: presentia-face-caddy
+    restart: unless-stopped
+    depends_on:
+      - face-api
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      - FACE_API_DOMAIN=${FACE_API_DOMAIN:-:80}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+
+volumes:
+  caddy_data:
+  caddy_config:
