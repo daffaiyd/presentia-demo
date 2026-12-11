@@ -90,6 +90,31 @@ class ApiFaceRecognition extends LivenessFaceRecognition {
   double _margin = 0.04;
   bool useGalleryMargin = true;
 
+  /// Kunci API server (header `X-API-Key`). Server menolak `/api/*` tanpa kunci yang benar.
+  String apiKey = '';
+
+  http.Client _client = http.Client();
+
+  @visibleForTesting
+  set client(http.Client value) => _client = value;
+
+  Map<String, String> get _authHeaders => apiKey.trim().isEmpty ? const {} : {'X-API-Key': apiKey.trim()};
+
+  /// Pesan dari server bila ada (`pesan` pada badan JSON), selain itu kode status HTTP.
+  static String serverMessage(http.Response resp) {
+    try {
+      final body = jsonDecode(resp.body);
+      if (body is Map && body['pesan'] is String) return body['pesan'] as String;
+    } catch (_) {}
+    return switch (resp.statusCode) {
+      401 => 'Kunci API salah atau belum diisi.',
+      413 => 'Foto terlalu besar untuk server.',
+      429 => 'Terlalu banyak permintaan. Tunggu sebentar lalu coba lagi.',
+      503 => 'Server sedang sibuk. Coba lagi sebentar.',
+      _ => 'Server merespons status HTTP ${resp.statusCode}.',
+    };
+  }
+
   String get baseUrl => _baseUrl;
   set baseUrl(String value) => _baseUrl = normalizeBaseUrl(value);
 
@@ -121,12 +146,20 @@ class ApiFaceRecognition extends LivenessFaceRecognition {
     }
     final sw = Stopwatch()..start();
     try {
-      final resp = await http.get(Uri.parse('$target/health')).timeout(_timeout);
+      final resp = await _client.get(Uri.parse('$target/health'), headers: _authHeaders).timeout(_timeout);
       sw.stop();
       if (resp.statusCode != 200) {
-        return ApiHealthInfo(ok: false, latencyMs: sw.elapsedMilliseconds, error: 'Server merespons status HTTP ${resp.statusCode}.');
+        return ApiHealthInfo(ok: false, latencyMs: sw.elapsedMilliseconds, error: serverMessage(resp));
       }
       final body = jsonDecode(resp.body) as Map<String, dynamic>;
+      // Server yang sudah diperkuat memberi tahu apakah kunci API yang dikirim benar.
+      if (body['key_required'] == true && body['key_ok'] != true) {
+        return ApiHealthInfo(
+          ok: false,
+          latencyMs: sw.elapsedMilliseconds,
+          error: apiKey.trim().isEmpty ? 'Kunci API belum diisi.' : 'Kunci API salah.',
+        );
+      }
       return ApiHealthInfo(
         ok: body['status'] == 'ok',
         model: body['model'] as String?,
@@ -137,7 +170,7 @@ class ApiFaceRecognition extends LivenessFaceRecognition {
         error: body['status'] == 'ok' ? null : 'Respons server tidak valid.',
       );
     } on TimeoutException {
-      return const ApiHealthInfo(ok: false, error: 'Waktu tunggu habis. Jika Space sedang tidur, coba lagi sebentar.');
+      return const ApiHealthInfo(ok: false, error: 'Waktu tunggu habis. Coba lagi sebentar.');
     } catch (e) {
       debugPrint('api checkHealth: $e');
       return const ApiHealthInfo(ok: false, error: 'Tidak dapat terhubung ke server. Periksa URL dan koneksi internet.');
@@ -185,11 +218,12 @@ class ApiFaceRecognition extends LivenessFaceRecognition {
     }
     try {
       final req = http.MultipartRequest('POST', Uri.parse('$_baseUrl/api/embed'))
+        ..headers.addAll(_authHeaders)
         ..files.add(await http.MultipartFile.fromPath('foto', photoPath));
-      final streamed = await req.send().timeout(_timeout);
+      final streamed = await _client.send(req).timeout(_timeout);
       final resp = await http.Response.fromStream(streamed);
       if (resp.statusCode != 200) {
-        return FaceSample.fail('Server merespons status HTTP ${resp.statusCode}.');
+        return FaceSample.fail(serverMessage(resp));
       }
       final body = jsonDecode(resp.body) as Map<String, dynamic>;
       if (body['ok'] != true) {
@@ -219,16 +253,17 @@ class ApiFaceRecognition extends LivenessFaceRecognition {
     }
     try {
       final req = http.MultipartRequest('POST', Uri.parse('$_baseUrl/api/verify'))
+        ..headers.addAll(_authHeaders)
         ..fields['enrolled_embedding'] = enrolledEmbeddingJson
         ..fields['threshold'] = _threshold.toStringAsFixed(2)
         ..fields['margin'] = _margin.toStringAsFixed(2)
         ..fields['use_gallery_margin'] = useGalleryMargin ? 'true' : 'false'
         ..files.add(await http.MultipartFile.fromPath('foto', photoPath));
 
-      final streamed = await req.send().timeout(_timeout);
+      final streamed = await _client.send(req).timeout(_timeout);
       final resp = await http.Response.fromStream(streamed);
       if (resp.statusCode != 200) {
-        return ApiVerifyResult.fail('Server merespons status HTTP ${resp.statusCode}.');
+        return ApiVerifyResult.fail(serverMessage(resp));
       }
       final body = jsonDecode(resp.body) as Map<String, dynamic>;
       if (body['ok'] != true) {
@@ -251,7 +286,7 @@ class ApiFaceRecognition extends LivenessFaceRecognition {
         latencyMs: (body['latency_ms'] as num?)?.toInt(),
       );
     } on TimeoutException {
-      return ApiVerifyResult.fail('Waktu tunggu server habis. Jika Hugging Face Space baru bangun, coba lagi.');
+      return ApiVerifyResult.fail('Waktu tunggu server habis. Coba lagi.');
     } catch (e) {
       debugPrint('api verifyPhotoViaApi: $e');
       return ApiVerifyResult.fail('Tidak dapat terhubung ke server Web API.');

@@ -1,3 +1,11 @@
 {$FACE_API_DOMAIN::80} {
+    # Tolak unggahan besar di proxy, sebelum sampai ke server Python.
+    request_body {
+        max_size 6MB
+    }
+    header {
+        -Server
+        X-Content-Type-Options nosniff
+    }
     reverse_proxy face-api:7860
 }

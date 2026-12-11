@@ -21,4 +21,6 @@ COPY --chown=user:user app.py embedder_presentia.keras baseline_gallery.json ./
 USER user
 EXPOSE 7860
 
-CMD ["uvicorn", "app:app", "--host", "0.0.0.0", "--port", "7860"]
+# --proxy-headers: alamat IP klien asli dari Caddy (port 7860 hanya terbuka di jaringan Docker),
+# dipakai untuk batas permintaan per IP.
+CMD ["uvicorn", "app:app", "--host", "0.0.0.0", "--port", "7860", "--proxy-headers", "--forwarded-allow-ips", "*", "--limit-concurrency", "32"]

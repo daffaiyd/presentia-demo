@@ -8,6 +8,14 @@ services:
     environment:
       - TF_CPP_MIN_LOG_LEVEL=2
       - TF_ENABLE_ONEDNN_OPTS=0
+      # Wajib: diisi di berkas .env di samping berkas ini (lihat .env.example).
+      - FACE_API_KEY=${FACE_API_KEY:?Isi FACE_API_KEY di face-api/.env}
+      - FACE_API_MAX_UPLOAD_MB=${FACE_API_MAX_UPLOAD_MB:-5}
+      - FACE_API_RATE_PER_MIN=${FACE_API_RATE_PER_MIN:-30}
+      - FACE_API_MAX_CONCURRENT=${FACE_API_MAX_CONCURRENT:-2}
+    # Batas sumber daya agar API tidak menghabiskan VPS 2 vCPU / 2 GB.
+    mem_limit: 1200m
+    cpus: 1.5
 
   caddy:
     image: caddy:2-alpine

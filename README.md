@@ -2,6 +2,13 @@
 
 A separate copy of the Presentia app, for demonstrations and the team's face tests only.
 
+This repo also holds two related projects:
+
+- [`face-sandbox/`](face-sandbox/README.md): "Presentia Face Sandbox", a Flutter app for testing the face
+  recognition team's `embedder_presentia` model on the phone (TFLite) and through the web API.
+- [`face-api/`](face-api/README.md): the web API for that model (FastAPI + Caddy, Docker), protected by an
+  API key and request limits.
+
 - No database: Firebase is removed entirely. The only network use is the CARTO map tiles
   (and Google Maps directions when the user taps them).
 - Android app ID `id.presentia.demo`, label "Presentia Demo", so it installs next to the real app.

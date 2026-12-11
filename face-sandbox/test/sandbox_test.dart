@@ -3,6 +3,8 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:presentia_face_sandbox/app.dart';
@@ -44,6 +46,65 @@ void main() {
       expect(ApiFaceRecognition.isValidBaseUrl('http://192.168.1.5:7860'), isTrue);
       expect(ApiFaceRecognition.isValidBaseUrl('not-a-url'), isFalse);
       expect(ApiFaceRecognition.isValidBaseUrl(''), isFalse);
+    });
+
+    test('sends the API key and treats a wrong or missing key as not connected', () async {
+      final api = ApiFaceRecognition()..baseUrl = 'https://face-api.contoh.id';
+      String? sentKey;
+      api.client = MockClient((req) async {
+        sentKey = req.headers['X-API-Key'] ?? req.headers['x-api-key'];
+        return http.Response(
+          jsonEncode({
+            'status': 'ok',
+            'model': 'embedder_presentia.keras',
+            'baseline_identities': 8,
+            'key_required': true,
+            'key_ok': sentKey == 'rahasia',
+          }),
+          200,
+        );
+      });
+
+      final noKey = await api.checkHealth();
+      expect(sentKey, isNull);
+      expect(noKey.ok, isFalse);
+      expect(noKey.error, 'Kunci API belum diisi.');
+
+      api.apiKey = 'keliru';
+      final wrong = await api.checkHealth();
+      expect(sentKey, 'keliru');
+      expect(wrong.ok, isFalse);
+      expect(wrong.error, 'Kunci API salah.');
+
+      api.apiKey = '  rahasia ';
+      final right = await api.checkHealth();
+      expect(sentKey, 'rahasia');
+      expect(right.ok, isTrue);
+      expect(right.baselineIdentities, 8);
+    });
+
+    test('shows the server message for refused requests', () {
+      expect(
+        ApiFaceRecognition.serverMessage(http.Response(jsonEncode({'ok': false, 'pesan': 'Terlalu banyak permintaan.'}), 429)),
+        'Terlalu banyak permintaan.',
+      );
+      expect(ApiFaceRecognition.serverMessage(http.Response('', 401)), 'Kunci API salah atau belum diisi.');
+      expect(ApiFaceRecognition.serverMessage(http.Response('<html>', 502)), 'Server merespons status HTTP 502.');
+    });
+
+    test('store keeps the API key and resets the connection status when it changes', () async {
+      SharedPreferences.setMockInitialValues({});
+      final store = SandboxStore();
+      await store.load();
+      store.setApiHealthForTest(const ApiHealthInfo(ok: true));
+      await store.setApiKey(' rahasia ');
+      expect(store.apiKey, 'rahasia');
+      expect(store.apiHealth, isNull);
+      expect(FaceRecognition.apiInstance.apiKey, 'rahasia');
+
+      final reloaded = SandboxStore();
+      await reloaded.load();
+      expect(reloaded.apiKey, 'rahasia');
     });
   });
 
@@ -101,6 +162,8 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.byKey(const ValueKey('input-api-url')), findsOneWidget);
+      expect(find.byKey(const ValueKey('input-api-key')), findsOneWidget);
+      expect(tester.widget<TextField>(find.byKey(const ValueKey('input-api-key'))).obscureText, isTrue);
       final regBtnBefore = tester.widget<PrimaryButton>(find.byKey(const ValueKey('btn-register-api')));
       expect(regBtnBefore.onPressed, isNull);
       expect(find.byKey(const ValueKey('btn-verify-standard-api')), findsNothing);

@@ -21,13 +21,16 @@ class HomeScreen extends StatefulWidget {
 
 class _HomeScreenState extends State<HomeScreen> {
   final _urlCtrl = TextEditingController();
+  final _keyCtrl = TextEditingController();
   bool _urlInitialized = false;
+  bool _keyInitialized = false;
 
   bool get _isApi => widget.backend == VerificationBackend.webApi;
 
   @override
   void dispose() {
     _urlCtrl.dispose();
+    _keyCtrl.dispose();
     super.dispose();
   }
 
@@ -45,7 +48,12 @@ class _HomeScreenState extends State<HomeScreen> {
       showSnack(context, 'URL server harus diawali https:// atau http://');
       return;
     }
+    if (_keyCtrl.text.trim().isEmpty) {
+      showSnack(context, 'Isi kunci API dari pengelola server.');
+      return;
+    }
     await store.setApiUrl(raw);
+    await store.setApiKey(_keyCtrl.text);
     final info = await store.checkApiHealth();
     if (!context.mounted) return;
     if (info.ok) {
@@ -123,6 +131,10 @@ class _HomeScreenState extends State<HomeScreen> {
       _urlCtrl.text = store.apiUrl;
       _urlInitialized = true;
     }
+    if (_isApi && !_keyInitialized && store.apiKey.isNotEmpty) {
+      _keyCtrl.text = store.apiKey;
+      _keyInitialized = true;
+    }
 
     final hasFace = store.hasFaceFor(widget.backend);
     final serverReady = !_isApi || store.isApiServerReady;
@@ -166,6 +178,7 @@ class _HomeScreenState extends State<HomeScreen> {
           if (_isApi) ...[
             _ServerConfigCard(
               controller: _urlCtrl,
+              keyController: _keyCtrl,
               store: store,
               onCheck: () => _saveAndCheckUrl(context),
             ),
@@ -417,11 +430,13 @@ class _HomeScreenState extends State<HomeScreen> {
 
 class _ServerConfigCard extends StatelessWidget {
   final TextEditingController controller;
+  final TextEditingController keyController;
   final SandboxStore store;
   final VoidCallback onCheck;
 
   const _ServerConfigCard({
     required this.controller,
+    required this.keyController,
     required this.store,
     required this.onCheck,
   });
@@ -452,7 +467,7 @@ class _ServerConfigCard extends StatelessWidget {
           Flexible(flex: 0, child: statusPill),
         ]),
         const SizedBox(height: 10),
-        Text('URL Server (Hugging Face Spaces / VPS)', style: T.label),
+        Text('URL Server', style: T.label),
         const SizedBox(height: 6),
         TextField(
           key: const ValueKey('input-api-url'),
@@ -465,7 +480,22 @@ class _ServerConfigCard extends StatelessWidget {
           onChanged: (v) => store.setApiUrl(v),
         ),
         const SizedBox(height: 6),
-        Text('Format: https://nama-user-nama-space.hf.space', style: T.tiny),
+        Text('Format: https://alamat-server', style: T.tiny),
+        const SizedBox(height: 12),
+        Text('Kunci API', style: T.label),
+        const SizedBox(height: 6),
+        TextField(
+          key: const ValueKey('input-api-key'),
+          controller: keyController,
+          obscureText: true,
+          autocorrect: false,
+          enableSuggestions: false,
+          style: T.body,
+          decoration: fieldDecoration(),
+          onChanged: (v) => store.setApiKey(v),
+        ),
+        const SizedBox(height: 6),
+        Text('Didapat dari pengelola server (FACE_API_KEY).', style: T.tiny),
         if (health != null && health.ok) ...[
           const SizedBox(height: 8),
           KV('Model server', health.model ?? 'embedder_presentia.keras'),

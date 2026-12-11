@@ -55,6 +55,7 @@ class SandboxStore extends ChangeNotifier {
   static const _thresholdKey = 'sandbox.threshold';
 
   static const _apiUrlKey = 'sandbox.api_url';
+  static const _apiKeyKey = 'sandbox.api_key';
   static const _apiTemplateKey = 'sandbox.api_face_template';
   static const _apiEnrolledAtKey = 'sandbox.api_enrolled_at';
   static const _apiThresholdKey = 'sandbox.api_threshold';
@@ -72,8 +73,9 @@ class SandboxStore extends ChangeNotifier {
   double _threshold = defaultThreshold;
   final List<VerificationRecord> _history = [];
 
-  // --- Web API (FastAPI / Hugging Face Spaces) state ---
+  // --- Web API (FastAPI di VPS) state ---
   String _apiUrl = '';
+  String _apiKey = '';
   String? _apiTemplate;
   DateTime? _apiEnrolledAt;
   double _apiThreshold = defaultApiThreshold;
@@ -100,6 +102,7 @@ class SandboxStore extends ChangeNotifier {
 
   // Web API getters
   String get apiUrl => _apiUrl;
+  String get apiKey => _apiKey;
   bool get hasValidApiUrl => ApiFaceRecognition.isValidBaseUrl(_apiUrl);
   String? get apiTemplate => _apiTemplate;
   DateTime? get apiEnrolledAt => _apiEnrolledAt;
@@ -145,6 +148,7 @@ class SandboxStore extends ChangeNotifier {
       }
 
       _apiUrl = ApiFaceRecognition.normalizeBaseUrl(prefs.getString(_apiUrlKey) ?? '');
+      _apiKey = prefs.getString(_apiKeyKey) ?? '';
       _apiTemplate = prefs.getString(_apiTemplateKey);
       final apiTs = prefs.getString(_apiEnrolledAtKey);
       _apiEnrolledAt = apiTs == null ? null : DateTime.tryParse(apiTs);
@@ -239,6 +243,19 @@ class SandboxStore extends ChangeNotifier {
     } catch (_) {}
   }
 
+  Future<void> setApiKey(String raw) async {
+    final key = raw.trim();
+    if (key == _apiKey) return;
+    _apiKey = key;
+    _apiHealth = null;
+    _syncEngines();
+    notifyListeners();
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setString(_apiKeyKey, _apiKey);
+    } catch (_) {}
+  }
+
   Future<void> setUseGalleryMargin(bool value) async {
     if (_useGalleryMargin == value) return;
     _useGalleryMargin = value;
@@ -291,6 +308,7 @@ class SandboxStore extends ChangeNotifier {
     }
     final api = FaceRecognition.apiInstance;
     api.baseUrl = _apiUrl;
+    api.apiKey = _apiKey;
     api.threshold = _apiThreshold;
     api.margin = defaultApiMargin;
     api.useGalleryMargin = _useGalleryMargin;

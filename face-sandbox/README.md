@@ -12,6 +12,11 @@ A standalone Flutter sandbox app created inside `presentia-demo/face-sandbox` so
   2. **Kamera Manual (Tanpa Liveness):** Presentia viewfinder with a manual shutter button and no liveness detection.
   3. **Unggah Gambar Manual:** Pick an image from device storage/gallery and verify it using the same ML Kit + TFLite pipeline.
 - **Threshold Slider & Clear Data:** Live cosine threshold slider (`0.40` to `0.95`, default `0.75`) and **Hapus Wajah Terdaftar** button.
+- **Web API tab:** enter the server URL and the **Kunci API** (the server's `FACE_API_KEY`, sent as `X-API-Key`), then
+  **Simpan & Cek Koneksi**. The tab stays locked until `/health` confirms the key. Both values are kept on the phone.
+  See [`../face-api/README.md`](../face-api/README.md) for the server's limits.
+
+The Web API PDF below was written before the API key and limits were added (2026-12-11).
 
 ## Integration Documentation
 
